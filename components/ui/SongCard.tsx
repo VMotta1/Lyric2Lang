@@ -5,16 +5,15 @@ import { motion } from 'framer-motion'
 import type { Song, Language } from '@/types'
 
 // ============================================================
-// SongCard
-// Used in Library and Dashboard.
-// Demoable songs: tappable, shows thumbnail + metadata.
-// Locked songs: dark overlay + padlock + "Coming Soon".
+// SongCard — Reform transformation
+// Cinematic thumbnail fills card, dark gradient overlay,
+// artist name + flag prominent, hover border → primary.
 // ============================================================
 
 const DIFFICULTY_COLORS = {
-  beginner:     { bg: 'var(--color-accent-dark)',   label: 'Beginner' },
-  intermediate: { bg: 'var(--color-xp-dark)',       label: 'Intermediate' },
-  advanced:     { bg: 'var(--color-danger-dark)',   label: 'Advanced' },
+  beginner:     { bg: 'rgba(16,185,129,0.85)',  label: 'Beginner' },
+  intermediate: { bg: 'rgba(245,158,11,0.85)',  label: 'Intermediate' },
+  advanced:     { bg: 'rgba(239,68,68,0.85)',   label: 'Advanced' },
 }
 
 const LANGUAGE_FLAGS: Record<Language, string> = {
@@ -27,68 +26,73 @@ interface Props {
 }
 
 export default function SongCard({ song, size = 'default' }: Props) {
-  const diff   = DIFFICULTY_COLORS[song.difficulty]
-  const thumb  = song.thumbnailUrl || `https://img.youtube.com/vi/${song.youtubeId}/hqdefault.jpg`
+  const diff  = DIFFICULTY_COLORS[song.difficulty]
+  const thumb = song.thumbnailUrl || `https://img.youtube.com/vi/${song.youtubeId}/hqdefault.jpg`
 
   const inner = (
     <div
-      className="relative rounded-2xl overflow-hidden shadow-card"
-      style={{ background: 'var(--color-surface-card)', border: '1px solid var(--color-surface-border)' }}
+      className="relative rounded-2xl overflow-hidden card-hover"
+      style={{
+        background: 'var(--color-surface-card)',
+        border: '1px solid var(--color-surface-border)',
+        height: size === 'featured' ? 180 : 160,
+      }}
     >
-      {/* Thumbnail */}
-      <div className={`relative w-full overflow-hidden ${size === 'featured' ? 'h-40' : 'h-28'}`}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={thumb}
-          alt={song.title}
-          className="w-full h-full object-cover"
-          loading="lazy"
-        />
+      {/* Thumbnail fills entire card */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={thumb}
+        alt={song.title}
+        className="absolute inset-0 w-full h-full object-cover"
+        loading="lazy"
+      />
 
-        {/* Locked overlay */}
-        {!song.demoable && (
-          <div
-            className="absolute inset-0 flex flex-col items-center justify-center gap-1"
-            style={{ background: 'rgba(10,8,40,0.75)', backdropFilter: 'blur(2px)' }}
-          >
-            <span className="text-3xl">🔒</span>
-            <span className="text-xs font-medium" style={{ color: 'var(--color-text-muted)' }}>
-              Coming Soon
-            </span>
-          </div>
-        )}
+      {/* Dark gradient overlay */}
+      <div className="absolute inset-0 thumb-overlay" />
 
-        {/* Difficulty badge */}
-        {song.demoable && (
-          <div className="absolute top-2 left-2">
-            <span
-              className="text-xs font-semibold px-2 py-0.5 rounded-full"
-              style={{ background: diff.bg, color: '#fff' }}
-            >
-              {diff.label}
-            </span>
-          </div>
-        )}
-
-        {/* Language flag */}
-        <div className="absolute top-2 right-2 text-xl">
-          {LANGUAGE_FLAGS[song.language]}
+      {/* Locked overlay */}
+      {!song.demoable && (
+        <div
+          className="absolute inset-0 flex flex-col items-center justify-center gap-1"
+          style={{ background: 'rgba(10,8,40,0.78)', backdropFilter: 'blur(3px)' }}
+        >
+          <span className="text-3xl">🔒</span>
+          <span className="text-xs font-medium" style={{ color: 'var(--color-text-muted)' }}>
+            Coming Soon
+          </span>
         </div>
+      )}
+
+      {/* Difficulty badge — top left */}
+      {song.demoable && (
+        <div className="absolute top-2 left-2">
+          <span
+            className="text-xs font-semibold px-2 py-0.5 rounded-full"
+            style={{ background: diff.bg, color: '#fff' }}
+          >
+            {diff.label}
+          </span>
+        </div>
+      )}
+
+      {/* Language flag — top right */}
+      <div className="absolute top-2 right-2 text-xl">
+        {LANGUAGE_FLAGS[song.language]}
       </div>
 
-      {/* Info */}
-      <div className="p-3 flex flex-col gap-0.5">
+      {/* Artist + title + XP — bottom of card */}
+      <div className="absolute bottom-0 left-0 right-0 p-3">
         <p
-          className="text-sm font-semibold leading-tight truncate"
-          style={{ color: song.demoable ? 'var(--color-text-primary)' : 'var(--color-text-muted)' }}
+          className="text-base font-bold leading-tight text-white truncate"
+          style={{ textShadow: '0 1px 8px rgba(0,0,0,0.6)' }}
         >
-          {song.title}
-        </p>
-        <p className="text-xs truncate" style={{ color: 'var(--color-text-muted)' }}>
           {song.artist}
         </p>
+        <p className="text-xs truncate mt-0.5" style={{ color: 'rgba(255,255,255,0.7)' }}>
+          {song.title}
+        </p>
         {song.demoable && song.totalXP > 0 && (
-          <p className="text-xs mt-1 font-medium" style={{ color: 'var(--color-xp)' }}>
+          <p className="text-xs mt-1 font-medium" style={{ color: '#F59E0B' }}>
             ⭐ {song.totalXP} XP
           </p>
         )}

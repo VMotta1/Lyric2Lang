@@ -1,10 +1,9 @@
 'use client'
 
-import { motion } from 'framer-motion'
-
 // ============================================================
-// StreakBadge
-// Fire icon + day count. Used in Navbar and Dashboard.
+// StreakBadge — Reform transformation
+// Fire icon with CSS flicker animation (no motion library),
+// amber number, shows nothing when streak is 0.
 // ============================================================
 
 interface Props {
@@ -17,16 +16,15 @@ export default function StreakBadge({ streak, size = 'sm' }: Props) {
 
   return (
     <div className="flex items-center gap-0.5">
-      <motion.span
-        className={size === 'sm' ? 'text-base' : 'text-2xl'}
-        animate={{ scale: [1, 1.15, 1] }}
-        transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
+      <span
+        className={`flicker select-none ${size === 'sm' ? 'text-base' : 'text-2xl'}`}
+        aria-hidden
       >
         🔥
-      </motion.span>
+      </span>
       <span
         className={`font-black stat-num ${size === 'sm' ? 'text-sm' : 'text-xl'}`}
-        style={{ color: 'var(--color-xp)' }}
+        style={{ color: '#F59E0B' }}
       >
         {streak}
       </span>

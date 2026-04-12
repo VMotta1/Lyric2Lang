@@ -54,6 +54,8 @@ export function validateExercise(data: AnyExercise, type: ExerciseType): void {
     case 'fill-blank': {
       const ex = data as FillBlankExercise
       if (!ex.displayText) throw new Error('fill-blank: displayText is required')
+      if (!ex.displayText.includes('___'))
+        throw new Error('fill-blank: displayText must contain ___ (Claude returned a complete sentence with no blank)')
       if (!Array.isArray(ex.options) || ex.options.length < 4)
         throw new Error('fill-blank: options must have at least 4 items')
       if (!Array.isArray(ex.answers) || ex.answers.length === 0)

@@ -50,6 +50,17 @@ export interface GameEngineActions {
   setPlayerRef: (ref: PlayerRef | null) => void
 }
 
+const INITIAL_STATE: GameEngineState = {
+  phase: 'playing',
+  currentLineIndex: -1,
+  currentExercise: null,
+  combo: 0,
+  xpEarned: 0,
+  answers: [],
+  lastAnswerCorrect: null,
+  lastXPAwarded: 0,
+}
+
 export function useGameEngine(): [GameEngineState, GameEngineActions] {
   const { updateXP, loseHeart, user } = useStore()
 
@@ -60,16 +71,23 @@ export function useGameEngine(): [GameEngineState, GameEngineActions] {
   // Track which lines have already triggered an exercise to avoid double-fire
   const triggeredRef = useRef<Set<number>>(new Set())
 
-  const [state, setState] = useState<GameEngineState>({
-    phase: 'playing',
-    currentLineIndex: -1,
-    currentExercise: null,
-    combo: 0,
-    xpEarned: 0,
-    answers: [],
-    lastAnswerCorrect: null,
-    lastXPAwarded: 0,
-  })
+  const [state, setStateRaw] = useState<GameEngineState>(INITIAL_STATE)
+  // Mirror of state accessible outside updater callbacks — avoids calling
+  // external setState (Zustand) inside a React setState updater (React 19 violation).
+  const stateRef = useRef<GameEngineState>(INITIAL_STATE)
+
+  function setState(updater: GameEngineState | ((prev: GameEngineState) => GameEngineState)) {
+    if (typeof updater === 'function') {
+      setStateRaw(prev => {
+        const next = updater(prev)
+        stateRef.current = next
+        return next
+      })
+    } else {
+      stateRef.current = updater
+      setStateRaw(updater)
+    }
+  }
 
   // ── setPlayerRef ─────────────────────────────────────────────
 
@@ -144,38 +162,39 @@ export function useGameEngine(): [GameEngineState, GameEngineActions] {
 
   // ── submitAnswer ──────────────────────────────────────────────
   // Evaluates the user's answer, fires XP/heart events, sets feedback phase.
+  // Side effects (updateXP / loseHeart) are called OUTSIDE the setState updater
+  // to comply with React 19's rule against external state writes inside updaters.
 
   const submitAnswer = useCallback((answer: string | string[]) => {
-    setState(prev => {
-      if (!prev.currentExercise) return prev
+    const prev = stateRef.current
+    if (!prev.currentExercise) return
 
-      const correct = evaluateAnswer(prev.currentExercise, answer)
-      const newCombo = correct ? prev.combo + 1 : 0
-      const xp = calculateXP(prev.currentExercise.type, correct, newCombo)
+    const correct   = evaluateAnswer(prev.currentExercise, answer)
+    const newCombo  = correct ? prev.combo + 1 : 0
+    const xp        = calculateXP(prev.currentExercise.type, correct, newCombo)
 
-      // Side effects: update store (XP / hearts)
-      if (correct) {
-        updateXP(xp)
-      } else {
-        loseHeart()
-      }
+    // Side effects outside setState — React 19 safe
+    if (correct) {
+      updateXP(xp)
+    } else {
+      loseHeart()
+    }
 
-      const sessionAnswer: SessionAnswer = {
-        exerciseId: prev.currentExercise.id,
-        correct,
-        timeToAnswer: 0, // timing added in overlay component
-        xpAwarded: xp,
-      }
+    const sessionAnswer: SessionAnswer = {
+      exerciseId: prev.currentExercise.id,
+      correct,
+      timeToAnswer: 0,
+      xpAwarded: xp,
+    }
 
-      return {
-        ...prev,
-        phase: 'feedback',
-        combo: newCombo,
-        xpEarned: prev.xpEarned + xp,
-        answers: [...prev.answers, sessionAnswer],
-        lastAnswerCorrect: correct,
-        lastXPAwarded: xp,
-      }
+    setState({
+      ...prev,
+      phase: 'feedback',
+      combo: newCombo,
+      xpEarned: prev.xpEarned + xp,
+      answers: [...prev.answers, sessionAnswer],
+      lastAnswerCorrect: correct,
+      lastXPAwarded: xp,
     })
   }, [updateXP, loseHeart])
 

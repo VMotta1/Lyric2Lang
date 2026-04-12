@@ -59,15 +59,30 @@ Return ONLY this JSON, no markdown, no explanation:
     case 'fill-blank':
       return `${base}
 
-Create a fill-in-the-blank exercise using the ${to} translation.
-Blank out 1-2 meaningful words. Provide exactly 4 multiple choice options (1 correct, 3 plausible distractors).
-Use ___ to mark blanks in displayText.
+Create a fill-in-the-blank exercise. The learner sees the SONG LYRIC with one word missing and must pick the correct word from 4 options — exactly like Duolingo.
+
+Rules:
+- displayText: copy the SOURCE LYRIC exactly, replacing ONE meaningful content word with ___
+- Do NOT blank short function words (et, le, la, de, en, a, y, o, un, que, the, a, is)
+- options: exactly 4 words in the SAME LANGUAGE as the source lyric (1 correct + 3 plausible distractors that fit grammatically but are wrong)
+- answers: exactly the one word you replaced with ___
+- CRITICAL: displayText MUST contain ___ — a complete sentence with no ___ is a broken exercise
+
+Example — source lyric: "Dit toujours et dit divorce"
+Correct output:
+{
+  "displayText": "Dit ___ et dit divorce",
+  "blankIndices": [1],
+  "options": ["toujours", "jamais", "encore", "souvent"],
+  "answers": ["toujours"]
+}
+
 Return ONLY this JSON, no markdown, no explanation:
 {
-  "displayText": "<translation with ___ for blanked words>",
-  "blankIndices": [<word index numbers that are blanked, 0-based>],
-  "options": ["<correct answer>", "<distractor>", "<distractor>", "<distractor>"],
-  "answers": ["<correct answer>"]
+  "displayText": "<source lyric with exactly one ___ replacing a content word>",
+  "blankIndices": [<0-based index of the blanked word>],
+  "options": ["<correct word>", "<distractor>", "<distractor>", "<distractor>"],
+  "answers": ["<correct word>"]
 }`
 
     case 'listening':

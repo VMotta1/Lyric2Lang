@@ -7,22 +7,27 @@ import PageTransition from '@/components/layout/PageTransition'
 import type { LeaderboardEntry } from '@/types'
 
 // ============================================================
-// Leaderboard Page  /leaderboard
-// This Week / All Time tabs. Top-3 podium. Ranked list.
-// Current user row highlighted + sticky if outside top 10.
+// Leaderboard — Reform transformation
+// Physical podium with shimmer on #1 (gold), silver, bronze.
+// Ranked list: current user gets purple left border.
+// Friends League as frosted glass locked card.
 // ============================================================
 
 const LANGUAGE_FLAGS: Record<string, string> = { en: '🇬🇧', es: '🇪🇸', fr: '🇫🇷' }
 
-const PODIUM_COLORS = ['#F59E0B', '#94A3B8', '#CD7F32'] // gold, silver, bronze
-const PODIUM_ICONS  = ['🥇', '🥈', '🥉']
+const PODIUM_COLORS = {
+  1: '#F59E0B',   // gold
+  2: '#94A3B8',   // silver
+  3: '#92400E',   // bronze
+} as const
+
+const PODIUM_HEIGHTS = { 1: 110, 2: 80, 3: 60 } as const
 
 export default function LeaderboardPage() {
   const user        = useStore(s => s.user)
   const leaderboard = useStore(s => s.leaderboard)
   const [tab, setTab] = useState<'weekly' | 'alltime'>('weekly')
 
-  // Build full list: seeded + current user
   const currentUserEntry: LeaderboardEntry | null = user
     ? {
         userId: user.id,
@@ -48,22 +53,22 @@ export default function LeaderboardPage() {
     ? sorted.findIndex(e => e.isCurrentUser) + 1
     : null
 
-  const top3   = sorted.slice(0, 3)
-  const rest   = sorted.slice(3)
+  const top3 = sorted.slice(0, 3)
+  const rest = sorted.slice(3)
   const userInTop10 = currentRank !== null && currentRank <= 10
 
   return (
-    <PageTransition className="flex flex-col pb-24">
+    <PageTransition className="flex flex-col pb-28">
       {/* Header */}
       <div className="px-5 pt-5 pb-3">
-        <h1 className="text-2xl font-black tracking-tight" style={{ color: 'var(--color-text-primary)' }}>
+        <h1 className="text-2xl font-black tracking-tight" style={{ color: '#F0EDFF' }}>
           Leaderboard
         </h1>
       </div>
 
-      {/* Tabs — sliding pill indicator */}
+      {/* Tab selector */}
       <div
-        className="flex mx-5 mb-4 rounded-xl p-1"
+        className="flex mx-5 mb-5 rounded-xl p-1"
         style={{ background: 'var(--color-surface-card)', border: '1px solid var(--color-surface-border)' }}
       >
         {(['weekly', 'alltime'] as const).map(t => (
@@ -86,21 +91,24 @@ export default function LeaderboardPage() {
         ))}
       </div>
 
-      {/* Top 3 podium */}
+      {/* Podium */}
       <motion.div
-        className="px-5 mb-5"
+        className="px-5 mb-6"
         initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.1, duration: 0.3 }}
       >
         <div className="flex items-end justify-center gap-3">
-          <PodiumCard entry={top3[1]} rank={2} tab={tab} />
-          <PodiumCard entry={top3[0]} rank={1} tab={tab} tall />
-          <PodiumCard entry={top3[2]} rank={3} tab={tab} />
+          {/* #2 — left, shorter */}
+          <PodiumBlock entry={top3[1]} rank={2} tab={tab} />
+          {/* #1 — center, tallest with shimmer */}
+          <PodiumBlock entry={top3[0]} rank={1} tab={tab} />
+          {/* #3 — right, shortest */}
+          <PodiumBlock entry={top3[2]} rank={3} tab={tab} />
         </div>
       </motion.div>
 
-      {/* Rest of list */}
+      {/* Ranked list (4th onward) */}
       <div className="px-5 flex flex-col gap-2">
         <AnimatePresence mode="popLayout">
           {rest.map((entry, i) => {
@@ -112,27 +120,33 @@ export default function LeaderboardPage() {
                 layout
                 initial={{ opacity: 0, x: -16 }}
                 animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: 0.15 + i * 0.04, duration: 0.22 }}
+                transition={{ delay: 0.12 + i * 0.04, duration: 0.22 }}
                 className="flex items-center gap-3 rounded-2xl px-4 py-3"
                 style={{
-                  background: isMe
-                    ? 'linear-gradient(135deg, #7C3AED 0%, #5B21B6 100%)'
-                    : 'var(--color-surface-card)',
-                  border: isMe ? 'none' : '1px solid var(--color-surface-border)',
-                  boxShadow: isMe ? '0 2px 16px rgba(124,58,237,0.3)' : 'none',
+                  background: isMe ? 'rgba(124,58,237,0.08)' : 'var(--color-surface-card)',
+                  border: isMe
+                    ? '1px solid rgba(124,58,237,0.3)'
+                    : '1px solid var(--color-surface-border)',
+                  borderLeft: isMe ? '2px solid #7C3AED' : '1px solid var(--color-surface-border)',
                 }}
               >
-                <span className="w-6 text-center text-sm font-black"
-                  style={{ color: isMe ? '#fff' : 'var(--color-text-muted)' }}>
+                <span
+                  className="w-6 text-center text-sm font-black"
+                  style={{ color: 'var(--color-text-muted)' }}
+                >
                   {rank}
                 </span>
                 <span className="text-lg">{LANGUAGE_FLAGS[entry.nativeLanguage]}</span>
-                <span className="flex-1 text-sm font-bold truncate"
-                  style={{ color: isMe ? '#fff' : 'var(--color-text-primary)' }}>
+                <span
+                  className="flex-1 text-sm font-bold truncate"
+                  style={{ color: isMe ? 'var(--color-primary-light)' : '#F0EDFF' }}
+                >
                   {entry.username}{isMe && ' (You)'}
                 </span>
-                <span className="text-sm font-black stat-num"
-                  style={{ color: isMe ? '#fff' : 'var(--color-xp)' }}>
+                <span
+                  className="text-sm font-black stat-num"
+                  style={{ color: '#F59E0B' }}
+                >
                   ⭐ {(tab === 'weekly' ? entry.weeklyXP : entry.xp).toLocaleString()}
                 </span>
               </motion.div>
@@ -141,11 +155,16 @@ export default function LeaderboardPage() {
         </AnimatePresence>
       </div>
 
-      {/* Sticky current user row if outside top 10 */}
+      {/* Sticky current user if outside top 10 */}
       {!userInTop10 && currentUserEntry && currentRank && (
-        <div className="fixed bottom-16 left-0 right-0 px-5">
-          <div className="flex items-center gap-3 rounded-2xl px-4 py-3"
-            style={{ background: 'var(--color-primary)', boxShadow: '0 -4px 20px rgba(124,58,237,0.4)' }}>
+        <div className="fixed bottom-16 left-0 right-0 px-5 z-20">
+          <div
+            className="flex items-center gap-3 rounded-2xl px-4 py-3"
+            style={{
+              background: 'var(--color-primary)',
+              boxShadow: '0 -4px 20px rgba(124,58,237,0.5)',
+            }}
+          >
             <span className="w-6 text-center text-sm font-bold text-white">{currentRank}</span>
             <span className="text-lg">{LANGUAGE_FLAGS[currentUserEntry.nativeLanguage]}</span>
             <span className="flex-1 text-sm font-medium text-white truncate">
@@ -158,56 +177,82 @@ export default function LeaderboardPage() {
         </div>
       )}
 
-      {/* Friends Coming Soon banner */}
-      <div className="mx-5 mt-6 rounded-2xl p-4 flex items-center gap-3"
-        style={{
-          background: 'var(--color-surface-card)',
-          border: '1px solid var(--color-surface-border)',
-          opacity: 0.7,
-        }}>
-        <span className="text-2xl">👥</span>
-        <div>
-          <p className="text-sm font-bold" style={{ color: 'var(--color-text-primary)' }}>
-            Friends League
-          </p>
-          <p className="section-label mt-0.5">Coming Soon</p>
+      {/* Friends League — frosted glass locked card */}
+      <div className="mx-5 mt-6">
+        <div
+          className="glass-card rounded-2xl p-4 flex items-center gap-3"
+          style={{ opacity: 0.75 }}
+        >
+          <div
+            className="w-10 h-10 rounded-full flex items-center justify-center shrink-0"
+            style={{ background: 'rgba(124,58,237,0.2)' }}
+          >
+            <span className="text-xl">🔒</span>
+          </div>
+          <div className="flex-1">
+            <p className="text-sm font-bold" style={{ color: '#F0EDFF' }}>Friends League</p>
+            <p className="section-label mt-0.5">Coming Soon</p>
+          </div>
+          <div
+            className="text-xs font-bold px-2.5 py-1 rounded-full"
+            style={{
+              background: 'rgba(124,58,237,0.2)',
+              color: 'var(--color-primary-light)',
+              border: '1px solid rgba(124,58,237,0.3)',
+            }}
+          >
+            Soon
+          </div>
         </div>
       </div>
     </PageTransition>
   )
 }
 
-function PodiumCard({
+// ── Podium Block ─────────────────────────────────────────────
+
+function PodiumBlock({
   entry,
   rank,
   tab,
-  tall = false,
 }: {
   entry: LeaderboardEntry | undefined
-  rank: number
+  rank: 1 | 2 | 3
   tab: 'weekly' | 'alltime'
-  tall?: boolean
 }) {
   if (!entry) return <div className="flex-1" />
 
-  const color    = PODIUM_COLORS[rank - 1]
-  const icon     = PODIUM_ICONS[rank - 1]
+  const color    = PODIUM_COLORS[rank]
+  const height   = PODIUM_HEIGHTS[rank]
   const initials = entry.username.slice(0, 2).toUpperCase()
+  const isFirst  = rank === 1
+  const xp       = tab === 'weekly' ? entry.weeklyXP : entry.xp
 
   return (
     <motion.div
-      className={`flex-1 flex flex-col items-center gap-1 ${tall ? 'mb-0' : 'mb-4'}`}
-      initial={{ opacity: 0, y: tall ? 20 : 12 }}
+      className="flex-1 flex flex-col items-center"
+      initial={{ opacity: 0, y: isFirst ? 20 : 12 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: rank === 1 ? 0.05 : rank === 2 ? 0.15 : 0.2, duration: 0.3, type: 'spring', stiffness: 260, damping: 20 }}
+      transition={{
+        delay: rank === 1 ? 0.05 : rank === 2 ? 0.15 : 0.22,
+        duration: 0.3,
+        type: 'spring',
+        stiffness: 260,
+        damping: 20,
+      }}
     >
-      <span className={tall ? 'text-2xl' : 'text-xl'}>{icon}</span>
+      {/* Rank medal */}
+      <span className={isFirst ? 'text-2xl mb-1' : 'text-xl mb-1'}>
+        {rank === 1 ? '🥇' : rank === 2 ? '🥈' : '🥉'}
+      </span>
+
+      {/* Avatar */}
       <div
-        className={`${tall ? 'w-14 h-14 text-base' : 'w-11 h-11 text-sm'} rounded-full flex items-center justify-center font-black`}
+        className={`${isFirst ? 'w-14 h-14 text-base' : 'w-11 h-11 text-sm'} rounded-full flex items-center justify-center font-black mb-1`}
         style={{
           background: entry.isCurrentUser
             ? 'linear-gradient(135deg, #7C3AED 0%, #5B21B6 100%)'
-            : `${color}55`,
+            : `${color}44`,
           color: '#fff',
           border: `2px solid ${color}`,
           boxShadow: `0 2px 12px ${color}55`,
@@ -215,20 +260,30 @@ function PodiumCard({
       >
         {initials}
       </div>
-      <p className="text-xs font-bold text-center truncate w-full px-1"
-        style={{ color: 'var(--color-text-primary)' }}>
+
+      {/* Username */}
+      <p
+        className="text-xs font-bold text-center truncate w-full px-1 mb-1"
+        style={{ color: '#F0EDFF' }}
+      >
         {entry.username}
       </p>
+
+      {/* Podium block */}
       <div
-        className={`w-full rounded-t-xl flex flex-col items-center justify-center py-2 gap-0.5 ${tall ? 'h-20' : 'h-14'}`}
+        className={`w-full rounded-t-xl flex flex-col items-center justify-center py-2 gap-0.5 ${isFirst ? 'podium-shimmer' : ''}`}
         style={{
-          background: color + '22',
+          height,
+          background: `${color}18`,
           border: `1px solid ${color}55`,
           borderBottom: 'none',
         }}
       >
         <span className="text-xs font-black stat-num" style={{ color }}>
-          ⭐ {(tab === 'weekly' ? entry.weeklyXP : entry.xp).toLocaleString()}
+          ⭐ {xp.toLocaleString()}
+        </span>
+        <span className="text-[10px] font-medium" style={{ color: `${color}99` }}>
+          #{rank}
         </span>
       </div>
     </motion.div>

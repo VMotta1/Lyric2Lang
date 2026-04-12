@@ -23,10 +23,10 @@
   --color-xp-light:      #FCD34D;
   --color-xp-dark:       #D97706;
 
-  /* ── Surface (dark navy) ─────────────────────────────── */
-  --color-surface:        #1E1B4B;
-  --color-surface-card:   #2D2A5C;
-  --color-surface-border: #3D3870;
+  /* ── Surface (deep navy) ────────────────────────────── */
+  --color-surface:        #0F0C29;
+  --color-surface-card:   #1A1740;
+  --color-surface-border: #2D2A5C;
 
   /* ── Text ────────────────────────────────────────────── */
   --color-text-primary:   #F0EDFF;
@@ -59,6 +59,49 @@
     from { transform: translateY(100%); opacity: 0; }
     to   { transform: translateY(0);    opacity: 1; }
   }
+
+  /* animate-flicker: fire icon subtle life */
+  --animate-flicker: flicker 2s ease-in-out infinite;
+  @keyframes flicker {
+    0%, 100% { opacity: 1; }
+    50%       { opacity: 0.8; }
+  }
+
+  /* animate-pulse-scale: logo pulse on login */
+  --animate-pulse-scale: pulseScale 3s ease-in-out infinite;
+  @keyframes pulseScale {
+    0%, 100% { transform: scale(1); }
+    50%       { transform: scale(1.04); }
+  }
+
+  /* animate-shimmer: gold podium sweep */
+  --animate-shimmer: shimmer 5s linear infinite;
+  @keyframes shimmer {
+    0%   { background-position: 200% center; }
+    100% { background-position: -200% center; }
+  }
+
+  /* animate-gradient-cycle: lightning round background */
+  --animate-gradient-cycle: gradientCycle 8s ease-in-out infinite alternate;
+  @keyframes gradientCycle {
+    0%   { background-position: 0% 50%; }
+    100% { background-position: 100% 50%; }
+  }
+
+  /* animate-xp-bar: smooth XP fill */
+  --animate-xp-glow: xpGlow 2s ease-in-out infinite;
+  @keyframes xpGlow {
+    0%, 100% { box-shadow: 0 0 8px rgba(124,58,237,0.6); }
+    50%       { box-shadow: 0 0 16px rgba(167,139,250,0.8); }
+  }
+
+  /* animate-correct-flash: green flash on correct */
+  --animate-correct-flash: correctFlash 0.4s ease-out forwards;
+  @keyframes correctFlash {
+    0%   { opacity: 0.3; }
+    50%  { opacity: 0.15; }
+    100% { opacity: 0; }
+  }
 }
 
 /* ── Base Styles ─────────────────────────────────────────── */
@@ -68,7 +111,7 @@
 }
 
 html, body {
-  background-color: #1E1B4B;
+  background-color: #0F0C29;
   color: #F0EDFF;
   font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   /* Prevent tap highlight on mobile */
@@ -171,3 +214,75 @@ html {
 /* Hide scrollbar but keep scrollable */
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+/* ── XP Bar glow line ─────────────────────────────────────── */
+.xp-glow-bar {
+  height: 4px;
+  background: linear-gradient(to right, #7C3AED, #A78BFA);
+  box-shadow: 0 0 8px rgba(124,58,237,0.6), 0 0 16px rgba(124,58,237,0.3);
+  animation: var(--animate-xp-glow);
+  transition: width 600ms cubic-bezier(0.4,0,0.2,1);
+}
+
+/* ── Frosted glass card ───────────────────────────────────── */
+.glass-card {
+  background: rgba(255,255,255,0.05);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255,255,255,0.10);
+}
+
+/* ── Cinematic thumbnail overlay ─────────────────────────── */
+.thumb-overlay {
+  background: linear-gradient(to top, rgba(0,0,0,0.85) 0%, transparent 60%);
+}
+
+/* ── Primary gradient button ──────────────────────────────── */
+.btn-primary {
+  background: linear-gradient(135deg, #7C3AED 0%, #6D28D9 100%);
+  color: #fff;
+  box-shadow: 0 4px 20px rgba(124,58,237,0.4);
+  transition: filter 150ms, transform 150ms;
+}
+.btn-primary:hover  { filter: brightness(1.12); }
+.btn-primary:active { transform: scale(0.97); }
+
+/* ── Card hover state ─────────────────────────────────────── */
+.card-hover {
+  transition: border-color 150ms, transform 150ms, box-shadow 150ms;
+}
+.card-hover:hover {
+  border-color: rgba(124,58,237,0.5) !important;
+  transform: translateY(-1px);
+  box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+}
+
+/* ── Podium shimmer sweep ─────────────────────────────────── */
+.podium-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+.podium-shimmer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to right, transparent 0%, rgba(255,255,255,0.06) 50%, transparent 100%);
+  background-size: 200% 100%;
+  animation: var(--animate-shimmer);
+}
+
+/* ── Lyric blur cascade ───────────────────────────────────── */
+.lyric-line {
+  transition: all 300ms cubic-bezier(0.4,0,0.2,1);
+}
+
+/* ── Album color radial bg ────────────────────────────────── */
+.album-bg {
+  transition: background 1.2s ease;
+}
+
+/* ── Flicker animation for fire icon ─────────────────────── */
+.flicker { animation: var(--animate-flicker); }
+
+/* ── Logo pulse ───────────────────────────────────────────── */
+.logo-pulse { animation: var(--animate-pulse-scale); }

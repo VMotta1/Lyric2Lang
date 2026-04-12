@@ -87,9 +87,9 @@ export default function FillInBlank({ exercise, onSubmit }: Props) {
 
       {/* 2x2 option grid */}
       <div className="grid grid-cols-2 gap-3">
-        {shuffledOptions.map((option) => (
+        {shuffledOptions.map((option, i) => (
           <motion.button
-            key={option}
+            key={i}
             whileTap={{ scale: 0.97 }}
             onClick={() => handleSelect(option)}
             disabled={!!selected}
