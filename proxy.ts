@@ -28,10 +28,14 @@ export function proxy(request: NextRequest) {
 
   const session = request.cookies.get('lyric2lang-user')
   if (!session) {
-    return NextResponse.redirect(new URL('/login', request.url))
+    const res = NextResponse.redirect(new URL('/login', request.url))
+    res.headers.set('ngrok-skip-browser-warning', '1')
+    return res
   }
 
-  return NextResponse.next()
+  const response = NextResponse.next()
+  response.headers.set('ngrok-skip-browser-warning', '1')
+  return response
 }
 
 export const config = {

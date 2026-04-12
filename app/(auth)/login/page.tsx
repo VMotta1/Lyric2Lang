@@ -12,8 +12,8 @@ import type { User } from '@/types'
 // ============================================================
 
 function setSessionCookie() {
-  // Session cookie — expires when browser closes
-  document.cookie = 'lyric2lang-user=1; path=/'
+  const secure = location.protocol === 'https:' ? '; Secure' : ''
+  document.cookie = `lyric2lang-user=1; path=/; SameSite=Lax${secure}`
 }
 
 export default function LoginPage() {

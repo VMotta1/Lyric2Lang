@@ -143,8 +143,14 @@ export default function SongOverviewPage({ params }: Props) {
         </div>
       </div>
 
-      {/* Start CTA */}
-      <div className="px-5 mt-6">
+      {/* Spacer so content doesn't hide behind sticky button */}
+      <div className="h-24" />
+
+      {/* Sticky Start CTA */}
+      <div
+        className="fixed bottom-0 left-0 right-0 px-5 pb-6 pt-3 z-20"
+        style={{ background: 'linear-gradient(to top, var(--color-surface) 70%, transparent)' }}
+      >
         <motion.button
           whileTap={{ scale: 0.97 }}
           onClick={() => router.push(`/learn/${song.id}/play`)}
