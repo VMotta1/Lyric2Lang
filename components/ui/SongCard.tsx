@@ -1,6 +1,7 @@
 'use client'
 
 import Link from 'next/link'
+import { motion } from 'framer-motion'
 import type { Song, Language } from '@/types'
 
 // ============================================================
@@ -31,7 +32,7 @@ export default function SongCard({ song, size = 'default' }: Props) {
 
   const inner = (
     <div
-      className="relative rounded-2xl overflow-hidden"
+      className="relative rounded-2xl overflow-hidden shadow-card"
       style={{ background: 'var(--color-surface-card)', border: '1px solid var(--color-surface-border)' }}
     >
       {/* Thumbnail */}
@@ -98,11 +99,10 @@ export default function SongCard({ song, size = 'default' }: Props) {
   if (!song.demoable) return <div className="cursor-default">{inner}</div>
 
   return (
-    <Link
-      href={`/learn/${song.id}`}
-      className="block active:opacity-75 transition-opacity"
-    >
-      {inner}
-    </Link>
+    <motion.div whileTap={{ scale: 0.97 }} transition={{ type: 'spring', stiffness: 400, damping: 20 }}>
+      <Link href={`/learn/${song.id}`} className="block">
+        {inner}
+      </Link>
+    </motion.div>
   )
 }

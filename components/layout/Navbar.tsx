@@ -25,8 +25,8 @@ export default function Navbar() {
     >
       {/* Logo */}
       <Link href="/" className="shrink-0 flex items-center gap-1.5">
-        <span className="text-xl">🎵</span>
-        <span className="font-bold text-base hidden xs:block" style={{ color: 'var(--color-primary-light)' }}>
+        <span className="text-lg">🎵</span>
+        <span className="font-black text-base hidden xs:block text-gradient-primary tracking-tight">
           LyricLang
         </span>
       </Link>

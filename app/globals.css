@@ -81,6 +81,22 @@ html, body {
 button, [role="button"] {
   min-height: 44px;
   cursor: pointer;
+  /* Disable double-tap zoom on interactive elements */
+  touch-action: manipulation;
+  /* Prevent text selection on long-press */
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Prevent text selection on interactive / game UI elements */
+a, label, [role="tab"], [role="option"] {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Prevent callout popup on long-press (iOS) */
+img, button, a {
+  -webkit-touch-callout: none;
 }
 
 /* Remove default focus ring on mobile, add visible one on keyboard nav */
@@ -88,3 +104,70 @@ button, [role="button"] {
   outline: 2px solid #A78BFA;
   outline-offset: 2px;
 }
+
+/* Input focus styling */
+input:focus, textarea:focus {
+  outline: none;
+  border-color: var(--color-primary-light) !important;
+  box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.2);
+}
+
+/* Tabular nums for stat figures */
+.stat-num {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
+}
+
+/* Gradient text utility */
+.text-gradient-primary {
+  background: linear-gradient(135deg, #A78BFA 0%, #7C3AED 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.text-gradient-xp {
+  background: linear-gradient(135deg, #FCD34D 0%, #F59E0B 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Section label — consistent across all pages */
+.section-label {
+  font-size: 0.625rem;   /* 10px */
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+/* Prevent pull-to-refresh on the whole document */
+html {
+  overscroll-behavior: none;
+}
+
+/* ── Depth shadows ───────────────────────────────────────────── */
+.shadow-card {
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.35), 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+
+.shadow-card-raised {
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45), 0 2px 8px rgba(0, 0, 0, 0.25);
+}
+
+.shadow-primary-glow {
+  box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.35);
+}
+
+.shadow-accent-glow {
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.35);
+}
+
+.shadow-danger-glow {
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.35);
+}
+
+/* Hide scrollbar but keep scrollable */
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }

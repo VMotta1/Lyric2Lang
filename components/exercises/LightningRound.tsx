@@ -175,16 +175,25 @@ export default function LightningRound({ exercise, onSubmit }: Props) {
               if (showResult === 'wrong'   && isCorrectOpt) bg = 'var(--color-accent)'
               if (showResult === 'wrong'   && !isCorrectOpt) bg = 'var(--color-danger)'
 
+              const glowColor = showResult === 'correct' && isCorrectOpt
+                ? '0 0 0 3px rgba(16,185,129,0.35)'
+                : showResult === 'wrong' && isCorrectOpt
+                ? '0 0 0 3px rgba(16,185,129,0.35)'
+                : showResult === 'wrong' && !isCorrectOpt
+                ? '0 0 0 3px rgba(239,68,68,0.35)'
+                : 'none'
               return (
                 <motion.button
                   key={`${opt}-${i}`}
-                  whileTap={{ scale: 0.95 }}
+                  whileTap={{ scale: 0.93 }}
                   onClick={() => handleAnswer(isCorrectOpt)}
                   className="rounded-xl py-5 text-base font-semibold min-h-[64px]"
                   style={{
                     background: bg,
-                    color: 'var(--color-text-primary)',
+                    color: '#fff',
                     border: '1px solid var(--color-surface-border)',
+                    boxShadow: glowColor,
+                    transition: 'background 0.15s, box-shadow 0.15s',
                   }}
                 >
                   {opt}

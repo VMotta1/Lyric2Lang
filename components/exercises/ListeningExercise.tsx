@@ -45,13 +45,24 @@ export default function ListeningExercise({ exercise, onSubmit, onReplayAudio }:
 
   function getOptionStyle(option: string): React.CSSProperties {
     if (!selected) {
-      return { background: 'var(--color-surface-card)', color: 'var(--color-text-primary)', border: '1px solid var(--color-surface-border)' }
+      return {
+        background: 'var(--color-surface-card)', color: 'var(--color-text-primary)',
+        border: '1px solid var(--color-surface-border)',
+      }
     }
     const isCorrect  = option === correctOption
     const isSelected = option === selected
-    if (isCorrect)  return { background: 'var(--color-accent)', color: 'var(--color-text-primary)' }
-    if (isSelected) return { background: 'var(--color-danger)', color: 'var(--color-text-primary)' }
-    return { background: 'var(--color-surface-card)', color: 'var(--color-text-primary)', opacity: 0.4 }
+    if (isCorrect)  return {
+      background: 'var(--color-accent)', color: '#fff',
+      border: '1px solid var(--color-accent-light)',
+      boxShadow: '0 0 0 3px rgba(16,185,129,0.3)',
+    }
+    if (isSelected) return {
+      background: 'var(--color-danger)', color: '#fff',
+      border: '1px solid var(--color-danger-light)',
+      boxShadow: '0 0 0 3px rgba(239,68,68,0.3)',
+    }
+    return { background: 'var(--color-surface-card)', color: 'var(--color-text-primary)', opacity: 0.35 }
   }
 
   return (
@@ -63,13 +74,16 @@ export default function ListeningExercise({ exercise, onSubmit, onReplayAudio }:
       {/* Speaker button */}
       <div className="flex flex-col items-center gap-2">
         <motion.button
-          whileTap={{ scale: 0.92 }}
+          whileTap={{ scale: 0.88 }}
           onClick={handleReplay}
           disabled={replaysLeft <= 0}
-          className="w-20 h-20 rounded-full flex items-center justify-center transition-opacity"
+          className="w-20 h-20 rounded-full flex items-center justify-center transition-all"
           style={{
-            background: replaysLeft > 0 ? 'var(--color-primary)' : 'var(--color-surface-border)',
+            background: replaysLeft > 0
+              ? 'linear-gradient(135deg, #7C3AED 0%, #5B21B6 100%)'
+              : 'var(--color-surface-border)',
             opacity: replaysLeft > 0 ? 1 : 0.5,
+            boxShadow: replaysLeft > 0 ? '0 4px 20px rgba(124,58,237,0.45)' : 'none',
           }}
         >
           <span className="text-4xl">🔊</span>

@@ -1,5 +1,7 @@
 'use client'
 
+import { motion } from 'framer-motion'
+
 // ============================================================
 // StreakBadge
 // Fire icon + day count. Used in Navbar and Dashboard.
@@ -15,9 +17,15 @@ export default function StreakBadge({ streak, size = 'sm' }: Props) {
 
   return (
     <div className="flex items-center gap-0.5">
-      <span className={size === 'sm' ? 'text-base' : 'text-2xl'}>🔥</span>
+      <motion.span
+        className={size === 'sm' ? 'text-base' : 'text-2xl'}
+        animate={{ scale: [1, 1.15, 1] }}
+        transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
+      >
+        🔥
+      </motion.span>
       <span
-        className={`font-bold ${size === 'sm' ? 'text-sm' : 'text-xl'}`}
+        className={`font-black stat-num ${size === 'sm' ? 'text-sm' : 'text-xl'}`}
         style={{ color: 'var(--color-xp)' }}
       >
         {streak}

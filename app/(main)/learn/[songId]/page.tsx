@@ -2,6 +2,7 @@
 
 import { use } from 'react'
 import { useRouter } from 'next/navigation'
+import { motion } from 'framer-motion'
 import { DEMO_SONGS } from '@/data/songs'
 import { useStore } from '@/lib/store'
 import type { Language } from '@/types'
@@ -80,16 +81,16 @@ export default function SongOverviewPage({ params }: Props) {
             {song.difficulty}
           </span>
         </div>
-        <h1 className="text-2xl font-bold" style={{ color: 'var(--color-text-primary)' }}>{song.title}</h1>
-        <p style={{ color: 'var(--color-text-secondary)' }}>{song.artist}</p>
+        <h1 className="text-2xl font-black tracking-tight" style={{ color: 'var(--color-text-primary)' }}>{song.title}</h1>
+        <p className="text-sm" style={{ color: 'var(--color-text-secondary)' }}>{song.artist}</p>
       </div>
 
       {/* XP available */}
       <div className="mx-5 mt-4 rounded-2xl p-4 flex items-center justify-between"
         style={{ background: 'var(--color-surface-card)', border: '1px solid var(--color-surface-border)' }}>
         <div>
-          <p className="text-xs" style={{ color: 'var(--color-text-muted)' }}>XP Available</p>
-          <p className="text-2xl font-bold" style={{ color: 'var(--color-xp)' }}>⭐ {song.totalXP}</p>
+          <p className="section-label mb-0.5">XP Available</p>
+          <p className="text-2xl font-black stat-num text-gradient-xp">⭐ {song.totalXP}</p>
         </div>
         {progress && (
           <div className="text-right">
@@ -101,9 +102,7 @@ export default function SongOverviewPage({ params }: Props) {
 
       {/* Vocabulary preview */}
       <div className="px-5 mt-5">
-        <p className="text-sm font-semibold mb-3" style={{ color: 'var(--color-text-secondary)' }}>
-          Vocabulary Preview
-        </p>
+        <p className="section-label mb-3">Vocabulary Preview</p>
         <div className="flex flex-col gap-2">
           {song.vocabularyPreview.slice(0, 6).map((vocab, i) => (
             <div
@@ -129,9 +128,7 @@ export default function SongOverviewPage({ params }: Props) {
 
       {/* Exercise types */}
       <div className="px-5 mt-5">
-        <p className="text-sm font-semibold mb-3" style={{ color: 'var(--color-text-secondary)' }}>
-          What you&apos;ll practice
-        </p>
+        <p className="section-label mb-3">What you&apos;ll practice</p>
         <div className="flex flex-wrap gap-2">
           {Object.entries(EXERCISE_ICONS).map(([label, icon]) => (
             <div
@@ -148,13 +145,18 @@ export default function SongOverviewPage({ params }: Props) {
 
       {/* Start CTA */}
       <div className="px-5 mt-6">
-        <button
+        <motion.button
+          whileTap={{ scale: 0.97 }}
           onClick={() => router.push(`/learn/${song.id}/play`)}
-          className="w-full rounded-2xl py-4 text-base font-bold transition-opacity active:opacity-80"
-          style={{ background: 'var(--color-primary)', color: '#fff' }}
+          className="w-full rounded-2xl py-4 text-base font-bold"
+          style={{
+            background: 'linear-gradient(135deg, #7C3AED 0%, #5B21B6 100%)',
+            color: '#fff',
+            boxShadow: '0 4px 24px rgba(124,58,237,0.4)',
+          }}
         >
           {progress?.completed ? '🔁 Play Again' : '▶ Start Lesson'}
-        </button>
+        </motion.button>
       </div>
     </div>
   )

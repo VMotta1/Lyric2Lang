@@ -39,22 +39,56 @@ export default function LevelUpBanner({ level, visible, onDone }: Props) {
 
           {/* Content */}
           <motion.div
-            className="relative flex flex-col items-center gap-3"
+            className="relative flex flex-col items-center gap-4"
             initial={{ scale: 0.5, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
-            transition={{ type: 'spring', damping: 15, stiffness: 300, delay: 0.1 }}
+            transition={{ type: 'spring', damping: 14, stiffness: 280, delay: 0.12 }}
           >
-            <span className="text-6xl">🎉</span>
-            <p className="text-lg font-semibold" style={{ color: 'rgba(255,255,255,0.8)' }}>
+            {/* Spinning star ring */}
+            <motion.div
+              className="absolute"
+              animate={{ rotate: 360 }}
+              transition={{ duration: 8, repeat: Infinity, ease: 'linear' }}
+              style={{ fontSize: '5rem', opacity: 0.25, userSelect: 'none' }}
+            >
+              ✦ ✧ ✦ ✧ ✦ ✧
+            </motion.div>
+
+            <motion.span
+              className="text-7xl relative z-10"
+              animate={{ rotate: [-8, 8, -8], scale: [1, 1.1, 1] }}
+              transition={{ duration: 0.6, repeat: 3 }}
+            >
+              🏆
+            </motion.span>
+
+            <p
+              className="text-base font-bold tracking-widest uppercase"
+              style={{ color: 'var(--color-primary-light)', letterSpacing: '0.15em' }}
+            >
               Level Up!
             </p>
-            <div
-              className="rounded-full px-8 py-3 text-4xl font-black"
-              style={{ background: 'var(--color-primary)', color: '#fff',
-                boxShadow: '0 0 40px rgba(124,58,237,0.8)' }}
+
+            <motion.div
+              className="rounded-full px-10 py-4"
+              animate={{ boxShadow: ['0 0 30px rgba(124,58,237,0.7)', '0 0 60px rgba(124,58,237,0.9)', '0 0 30px rgba(124,58,237,0.7)'] }}
+              transition={{ duration: 1.2, repeat: Infinity }}
+              style={{
+                background: 'linear-gradient(135deg, #7C3AED 0%, #5B21B6 100%)',
+              }}
             >
-              Level {level}
-            </div>
+              <span className="text-4xl font-black text-white">Level {level}</span>
+            </motion.div>
+
+            <motion.p
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 0.5 }}
+              className="text-sm"
+              style={{ color: 'rgba(255,255,255,0.6)' }}
+            >
+              Keep it up! 🔥
+            </motion.p>
           </motion.div>
         </motion.div>
       )}

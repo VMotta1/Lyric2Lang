@@ -121,10 +121,24 @@ export default function WordMatch({ exercise, onSubmit }: Props) {
   }
 
   function getWordStyle(state: MatchState, isSelected: boolean): React.CSSProperties {
-    if (state === 'matched') return { background: 'var(--color-accent-dark)', color: 'var(--color-text-primary)', opacity: 0.6 }
-    if (state === 'wrong')   return { background: 'var(--color-danger)', color: 'var(--color-text-primary)' }
-    if (isSelected)          return { background: 'var(--color-primary)', color: 'var(--color-text-primary)', border: '2px solid var(--color-primary-light)' }
-    return { background: 'var(--color-surface-card)', color: 'var(--color-text-primary)', border: '1px solid var(--color-surface-border)' }
+    if (state === 'matched') return {
+      background: 'var(--color-accent-dark)', color: 'var(--color-text-primary)', opacity: 0.5,
+      border: '1px solid transparent',
+    }
+    if (state === 'wrong') return {
+      background: 'var(--color-danger)', color: '#fff',
+      border: '1px solid var(--color-danger-light)',
+      boxShadow: '0 0 0 3px rgba(239,68,68,0.3)',
+    }
+    if (isSelected) return {
+      background: 'var(--color-primary)', color: '#fff',
+      border: '2px solid var(--color-primary-light)',
+      boxShadow: '0 0 0 3px rgba(124,58,237,0.3)',
+    }
+    return {
+      background: 'var(--color-surface-card)', color: 'var(--color-text-primary)',
+      border: '1px solid var(--color-surface-border)',
+    }
   }
 
   return (
@@ -141,6 +155,7 @@ export default function WordMatch({ exercise, onSubmit }: Props) {
               {!sourceStates[i].matched && (
                 <motion.button
                   animate={sourceStates[i].state === 'wrong' ? { x: [0, -8, 8, -6, 6, 0] } : { x: 0 }}
+                  whileTap={{ scale: 0.95 }}
                   transition={{ duration: 0.4 }}
                   onClick={() => handleSourceTap(i)}
                   className="rounded-xl px-3 py-3 text-sm font-medium text-center min-h-[44px]"
@@ -160,6 +175,7 @@ export default function WordMatch({ exercise, onSubmit }: Props) {
               {!targetStates[word].matched && (
                 <motion.button
                   animate={targetStates[word].state === 'wrong' ? { x: [0, -8, 8, -6, 6, 0] } : { x: 0 }}
+                  whileTap={{ scale: 0.95 }}
                   transition={{ duration: 0.4 }}
                   onClick={() => handleTargetTap(word)}
                   className="rounded-xl px-3 py-3 text-sm font-medium text-center min-h-[44px]"

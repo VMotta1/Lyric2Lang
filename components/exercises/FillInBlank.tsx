@@ -34,13 +34,24 @@ export default function FillInBlank({ exercise, onSubmit }: Props) {
 
   function getOptionStyle(option: string): React.CSSProperties {
     if (!selected) {
-      return { background: 'var(--color-surface-card)', color: 'var(--color-text-primary)', border: '1px solid var(--color-surface-border)' }
+      return {
+        background: 'var(--color-surface-card)', color: 'var(--color-text-primary)',
+        border: '1px solid var(--color-surface-border)',
+      }
     }
-    const isCorrect = answers.includes(option)
+    const isCorrect  = answers.includes(option)
     const isSelected = option === selected
-    if (isCorrect)  return { background: 'var(--color-accent)',  color: 'var(--color-text-primary)' }
-    if (isSelected) return { background: 'var(--color-danger)',  color: 'var(--color-text-primary)' }
-    return { background: 'var(--color-surface-card)', color: 'var(--color-text-primary)', opacity: 0.4 }
+    if (isCorrect)  return {
+      background: 'var(--color-accent)', color: '#fff',
+      border: '1px solid var(--color-accent-light)',
+      boxShadow: '0 0 0 3px rgba(16,185,129,0.3)',
+    }
+    if (isSelected) return {
+      background: 'var(--color-danger)', color: '#fff',
+      border: '1px solid var(--color-danger-light)',
+      boxShadow: '0 0 0 3px rgba(239,68,68,0.3)',
+    }
+    return { background: 'var(--color-surface-card)', color: 'var(--color-text-primary)', opacity: 0.35 }
   }
 
   // Render displayText with ___ highlighted as a blank box

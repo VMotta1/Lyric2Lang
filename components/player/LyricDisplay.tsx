@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef } from 'react'
+import { motion } from 'framer-motion'
 import type { LyricLine } from '@/types'
 
 // ============================================================
@@ -48,88 +49,107 @@ export default function LyricDisplay({
   }
 
   return (
-    <div
-      className="flex-1 overflow-y-auto px-5 py-6 flex flex-col gap-5"
-      // Prevent scroll events from propagating to the page
-      style={{ overscrollBehavior: 'contain' }}
-    >
-      {lines.map((line, i) => {
-        const isActive   = i === currentLineIndex
-        const isPast     = i < currentLineIndex
-        const isUpcoming = i > currentLineIndex
+    <div className="relative h-full">
+      {/* Top gradient fade mask */}
+      <div
+        className="absolute top-0 left-0 right-0 z-10 pointer-events-none h-10"
+        style={{ background: 'linear-gradient(to bottom, var(--color-surface), transparent)' }}
+      />
+      {/* Bottom gradient fade mask */}
+      <div
+        className="absolute bottom-0 left-0 right-0 z-10 pointer-events-none h-16"
+        style={{ background: 'linear-gradient(to top, var(--color-surface), transparent)' }}
+      />
 
-        // ── Active line ──────────────────────────────────────
-        if (isActive) {
+      <div
+        className="h-full overflow-y-auto px-5 py-6 flex flex-col gap-5"
+        style={{ overscrollBehavior: 'contain' }}
+      >
+        {lines.map((line, i) => {
+          const isActive   = i === currentLineIndex
+          const isPast     = i < currentLineIndex
+          const distanceFromActive = Math.abs(i - currentLineIndex)
+
+          // ── Active line ────────────────────────────────────
+          if (isActive) {
+            return (
+              <motion.div
+                key={i}
+                ref={activeRef}
+                initial={{ opacity: 0.6, scale: 0.97 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ duration: 0.25, ease: 'easeOut' }}
+                className="flex flex-col gap-1 pl-3"
+                style={{ borderLeft: '3px solid var(--color-primary-light)' }}
+              >
+                <p
+                  className="text-xl font-bold leading-snug"
+                  style={{ color: 'var(--color-text-primary)' }}
+                >
+                  {line.text}
+                </p>
+                {line.translation[targetLang as keyof typeof line.translation] && (
+                  <p
+                    className="text-sm"
+                    style={{ color: 'var(--color-primary-light)', opacity: 0.8 }}
+                  >
+                    {line.translation[targetLang as keyof typeof line.translation]}
+                  </p>
+                )}
+              </motion.div>
+            )
+          }
+
+          // ── Past lines — tappable to replay ──────────────
+          if (isPast) {
+            const opacity = Math.max(0.25, 0.55 - distanceFromActive * 0.06)
+            return (
+              <motion.button
+                key={i}
+                whileTap={{ scale: 0.97, opacity: 0.4 }}
+                onClick={() => onReplayLine(i)}
+                className="flex flex-col gap-0.5 text-left pl-3"
+                style={{ opacity }}
+              >
+                <p
+                  className="text-base leading-snug"
+                  style={{ color: 'var(--color-text-secondary)' }}
+                >
+                  {line.text}
+                </p>
+                {line.translation[targetLang as keyof typeof line.translation] && (
+                  <p
+                    className="text-xs"
+                    style={{ color: 'var(--color-text-muted)' }}
+                  >
+                    {line.translation[targetLang as keyof typeof line.translation]}
+                  </p>
+                )}
+              </motion.button>
+            )
+          }
+
+          // ── Upcoming lines ──────────────────────────────
+          const upcomingOpacity = Math.max(0.15, 0.45 - distanceFromActive * 0.07)
           return (
             <div
               key={i}
-              ref={activeRef}
-              className="flex flex-col gap-1"
-            >
-              <p
-                className="text-xl font-semibold leading-snug"
-                style={{ color: 'var(--color-text-primary)' }}
-              >
-                {line.text}
-              </p>
-              {line.translation[targetLang as keyof typeof line.translation] && (
-                <p
-                  className="text-sm"
-                  style={{ color: 'var(--color-text-secondary)' }}
-                >
-                  {line.translation[targetLang as keyof typeof line.translation]}
-                </p>
-              )}
-            </div>
-          )
-        }
-
-        // ── Past lines — tappable to replay ──────────────────
-        if (isPast) {
-          return (
-            <button
-              key={i}
-              onClick={() => onReplayLine(i)}
-              className="flex flex-col gap-0.5 text-left active:opacity-60 transition-opacity"
-              style={{ opacity: 0.5 }}
+              className="flex flex-col gap-0.5 pl-3"
+              style={{ opacity: upcomingOpacity }}
             >
               <p
                 className="text-base leading-snug"
-                style={{ color: 'var(--color-text-secondary)' }}
+                style={{ color: 'var(--color-text-muted)' }}
               >
                 {line.text}
               </p>
-              {line.translation[targetLang as keyof typeof line.translation] && (
-                <p
-                  className="text-xs"
-                  style={{ color: 'var(--color-text-muted)' }}
-                >
-                  {line.translation[targetLang as keyof typeof line.translation]}
-                </p>
-              )}
-            </button>
+            </div>
           )
-        }
+        })}
 
-        // ── Upcoming lines ────────────────────────────────────
-        return (
-          <div
-            key={i}
-            className="flex flex-col gap-0.5"
-            style={{ opacity: 0.4 }}
-          >
-            <p
-              className="text-base leading-snug"
-              style={{ color: 'var(--color-text-muted)' }}
-            >
-              {line.text}
-            </p>
-          </div>
-        )
-      })}
-
-      {/* Bottom padding so last line can scroll to center */}
-      <div className="h-40 shrink-0" />
+        {/* Bottom padding so last line can scroll to center */}
+        <div className="h-40 shrink-0" />
+      </div>
     </div>
   )
 }

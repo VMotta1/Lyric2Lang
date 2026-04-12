@@ -82,17 +82,26 @@ export default function ExerciseOverlay({
             className="fixed bottom-0 left-0 right-0 z-30 rounded-t-3xl overflow-hidden"
             style={{
               background: 'var(--color-surface-card)',
-              borderTop: '1px solid var(--color-surface-border)',
+              borderTop: '2px solid var(--color-primary)',
               maxHeight: '85vh',
+              boxShadow: '0 -8px 40px rgba(0,0,0,0.6), 0 -2px 0 rgba(124,58,237,0.4)',
             }}
             initial={{ y: '100%' }}
             animate={{ y: 0 }}
             exit={{ y: '100%' }}
             transition={{ type: 'spring', damping: 28, stiffness: 300 }}
           >
+            {/* Drag handle pill */}
+            <div className="flex justify-center pt-3 pb-1">
+              <div
+                className="w-10 h-1 rounded-full"
+                style={{ background: 'var(--color-surface-border)' }}
+              />
+            </div>
+
             {/* Header: hearts + combo + replay */}
             <div
-              className="flex items-center justify-between px-5 pt-4 pb-3 shrink-0"
+              className="flex items-center justify-between px-5 pt-2 pb-3 shrink-0"
               style={{ borderBottom: '1px solid var(--color-surface-border)' }}
             >
               {/* Hearts */}
@@ -105,13 +114,14 @@ export default function ExerciseOverlay({
               </div>
 
               {/* Replay line button */}
-              <button
+              <motion.button
+                whileTap={{ scale: 0.93 }}
                 onClick={onReplayLine}
                 className="flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-medium"
                 style={{ background: 'var(--color-surface)', color: 'var(--color-text-secondary)' }}
               >
                 <span>↺</span> Replay
-              </button>
+              </motion.button>
 
               {/* Combo badge */}
               <div className="w-16 text-right">

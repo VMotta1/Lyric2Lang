@@ -5,6 +5,7 @@ import { useStore } from '@/lib/store'
 import XPBar from '@/components/ui/XPBar'
 import StreakBadge from '@/components/ui/StreakBadge'
 import LanguageSelector from '@/components/layout/LanguageSelector'
+import PageTransition from '@/components/layout/PageTransition'
 import type { LanguagePair } from '@/types'
 
 // ============================================================
@@ -37,16 +38,20 @@ export default function ProfilePage() {
 
   return (
     <>
-      <div className="flex flex-col pb-8">
+      <PageTransition className="flex flex-col pb-8">
         {/* Avatar + name */}
         <div className="flex flex-col items-center pt-8 pb-4 px-5">
           <div
-            className="w-20 h-20 rounded-full flex items-center justify-center text-2xl font-bold mb-3"
-            style={{ background: 'var(--color-primary)', color: '#fff' }}
+            className="w-20 h-20 rounded-full flex items-center justify-center text-2xl font-black mb-3"
+            style={{
+              background: 'linear-gradient(135deg, #7C3AED 0%, #5B21B6 100%)',
+              color: '#fff',
+              boxShadow: '0 4px 20px rgba(124,58,237,0.4)',
+            }}
           >
             {initials}
           </div>
-          <h1 className="text-xl font-bold" style={{ color: 'var(--color-text-primary)' }}>
+          <h1 className="text-2xl font-black tracking-tight text-gradient-primary">
             {user.username}
           </h1>
           <p className="text-sm mt-0.5" style={{ color: 'var(--color-text-muted)' }}>
@@ -74,8 +79,8 @@ export default function ProfilePage() {
               className="rounded-2xl p-4 flex flex-col gap-1"
               style={{ background: 'var(--color-surface-card)', border: '1px solid var(--color-surface-border)' }}>
               <span className="text-xl">{stat.icon}</span>
-              <span className="text-xl font-bold" style={{ color: stat.color }}>{stat.value}</span>
-              <span className="text-xs" style={{ color: 'var(--color-text-muted)' }}>{stat.label}</span>
+              <span className="text-xl font-black stat-num" style={{ color: stat.color }}>{stat.value}</span>
+              <span className="section-label">{stat.label}</span>
             </div>
           ))}
         </div>
@@ -93,10 +98,7 @@ export default function ProfilePage() {
 
         {/* Active language pair */}
         <div className="px-5 mb-4">
-          <p className="text-xs font-semibold uppercase tracking-wider mb-2"
-            style={{ color: 'var(--color-text-muted)' }}>
-            Learning
-          </p>
+          <p className="section-label mb-2">Learning</p>
           <div className="rounded-2xl p-4 flex items-center justify-between"
             style={{ background: 'var(--color-surface-card)', border: '1px solid var(--color-surface-border)' }}>
             <div className="flex items-center gap-3">
@@ -119,24 +121,21 @@ export default function ProfilePage() {
 
         {/* Learning languages */}
         <div className="px-5">
-          <p className="text-xs font-semibold uppercase tracking-wider mb-2"
-            style={{ color: 'var(--color-text-muted)' }}>
-            Languages
-          </p>
+          <p className="section-label mb-2">Languages</p>
           <div className="flex gap-2 flex-wrap">
             {user.learningLanguages.map(lang => (
               <div key={lang}
-                className="flex items-center gap-2 rounded-xl px-3 py-2"
+                className="flex items-center gap-2 rounded-xl px-3 py-2 shadow-card"
                 style={{ background: 'var(--color-surface-card)', border: '1px solid var(--color-surface-border)' }}>
                 <span className="text-lg">{LANGUAGE_FLAGS[lang]}</span>
-                <span className="text-sm" style={{ color: 'var(--color-text-secondary)' }}>
+                <span className="text-sm font-medium" style={{ color: 'var(--color-text-secondary)' }}>
                   {LANGUAGE_NAMES[lang]}
                 </span>
               </div>
             ))}
           </div>
         </div>
-      </div>
+      </PageTransition>
 
       {/* Language selector modal */}
       {showSelector && (

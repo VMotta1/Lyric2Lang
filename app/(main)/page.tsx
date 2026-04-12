@@ -5,6 +5,7 @@ import { useStore } from '@/lib/store'
 import { DEMO_SONGS } from '@/data/songs'
 import SongCard from '@/components/ui/SongCard'
 import StreakBadge from '@/components/ui/StreakBadge'
+import PageTransition from '@/components/layout/PageTransition'
 
 // ============================================================
 // Dashboard  /
@@ -40,11 +41,11 @@ export default function DashboardPage() {
   )
 
   return (
-    <div className="flex flex-col pb-6">
+    <PageTransition className="flex flex-col pb-6">
       {/* Header */}
       <div className="px-5 pt-5 pb-2">
-        <p className="text-sm" style={{ color: 'var(--color-text-muted)' }}>Welcome back</p>
-        <h1 className="text-2xl font-bold" style={{ color: 'var(--color-text-primary)' }}>
+        <p className="text-xs font-medium tracking-wide" style={{ color: 'var(--color-text-muted)' }}>Welcome back</p>
+        <h1 className="text-3xl font-black tracking-tight text-gradient-primary">
           {user.username}
         </h1>
       </div>
@@ -71,10 +72,10 @@ export default function DashboardPage() {
           { label: 'Completed',  value: String(completedCount),       color: 'var(--color-accent)' },
         ].map(stat => (
           <div key={stat.label}
-            className="rounded-2xl p-3 flex flex-col items-center gap-0.5"
+            className="rounded-2xl p-3 flex flex-col items-center gap-0.5 shadow-card"
             style={{ background: 'var(--color-surface-card)', border: '1px solid var(--color-surface-border)' }}>
-            <span className="text-lg font-bold" style={{ color: stat.color }}>{stat.value}</span>
-            <span className="text-xs" style={{ color: 'var(--color-text-muted)' }}>{stat.label}</span>
+            <span className="text-xl font-black stat-num" style={{ color: stat.color }}>{stat.value}</span>
+            <span className="section-label">{stat.label}</span>
           </div>
         ))}
       </div>
@@ -82,10 +83,7 @@ export default function DashboardPage() {
       {/* Continue where you left off */}
       {inProgress && (
         <div className="px-5 mt-5">
-          <p className="text-xs font-semibold uppercase tracking-wider mb-3"
-            style={{ color: 'var(--color-text-muted)' }}>
-            Continue Learning
-          </p>
+          <p className="section-label mb-3">Continue Learning</p>
           <Link href={`/learn/${inProgress.id}`} className="block">
             <div className="rounded-2xl p-4 flex items-center gap-4"
               style={{ background: 'var(--color-surface-card)', border: '1px solid var(--color-primary)' }}>
@@ -112,10 +110,7 @@ export default function DashboardPage() {
       {/* Featured songs */}
       <div className="px-5 mt-5">
         <div className="flex items-center justify-between mb-3">
-          <p className="text-xs font-semibold uppercase tracking-wider"
-            style={{ color: 'var(--color-text-muted)' }}>
-            Featured Songs
-          </p>
+          <p className="section-label">Featured Songs</p>
           <Link href="/library" className="text-xs" style={{ color: 'var(--color-primary-light)' }}>
             See all →
           </Link>
@@ -128,19 +123,16 @@ export default function DashboardPage() {
       </div>
 
       {/* Weekly XP */}
-      <div className="mx-5 mt-5 rounded-2xl p-4"
+      <div className="mx-5 mt-5 rounded-2xl p-4 shadow-card"
         style={{ background: 'var(--color-surface-card)', border: '1px solid var(--color-surface-border)' }}>
-        <p className="text-xs font-semibold uppercase tracking-wider mb-2"
-          style={{ color: 'var(--color-text-muted)' }}>
-          This Week
-        </p>
+        <p className="section-label mb-2">This Week</p>
         <div className="flex items-center justify-between">
-          <span className="text-2xl font-bold" style={{ color: 'var(--color-xp)' }}>
+          <span className="text-2xl font-black stat-num text-gradient-xp">
             ⭐ {user.weeklyXP}
           </span>
           <span className="text-sm" style={{ color: 'var(--color-text-muted)' }}>XP earned</span>
         </div>
       </div>
-    </div>
+    </PageTransition>
   )
 }

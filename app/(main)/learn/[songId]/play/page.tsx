@@ -3,6 +3,7 @@
 import { use, useEffect, useState, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import dynamic from 'next/dynamic'
+import { motion } from 'framer-motion'
 import { DEMO_SONGS } from '@/data/songs'
 import { useStore } from '@/lib/store'
 import { loadLyricLines } from '@/lib/lrc'
@@ -99,8 +100,13 @@ export default function PlayPage({ params }: Props) {
     return (
       <div className="flex flex-col items-center justify-center h-screen gap-4"
         style={{ background: 'var(--color-surface)' }}>
-        <div className="w-10 h-10 rounded-full border-4 border-t-transparent animate-spin"
-          style={{ borderColor: 'var(--color-primary)', borderTopColor: 'transparent' }} />
+        <motion.div
+          className="text-4xl"
+          animate={{ scale: [1, 1.2, 1], opacity: [0.6, 1, 0.6] }}
+          transition={{ repeat: Infinity, duration: 1.4, ease: 'easeInOut' }}
+        >
+          🎵
+        </motion.div>
         <p className="text-sm" style={{ color: 'var(--color-text-muted)' }}>
           Loading lyrics…
         </p>
@@ -131,88 +137,151 @@ export default function PlayPage({ params }: Props) {
     const correctCount = engineState.answers.filter(a => a.correct).length
     const accuracy = totalAnswers > 0 ? Math.round((correctCount / totalAnswers) * 100) : 100
 
+    const stats = [
+      { label: 'XP Earned',      value: `⭐ ${xpEarned}`,    color: 'var(--color-xp)' },
+      { label: 'Accuracy',       value: `${accuracy}%`,      color: 'var(--color-accent)' },
+      { label: 'Lines Practiced',value: String(lines.length), color: 'var(--color-primary-light)' },
+    ]
+
     return (
-      <div className="flex flex-col items-center justify-center min-h-screen gap-6 px-6 py-10"
-        style={{ background: 'var(--color-surface)' }}>
-        <div className="text-6xl">🎉</div>
-        <h1 className="text-2xl font-bold text-center" style={{ color: 'var(--color-text-primary)' }}>
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4, ease: 'easeOut' }}
+        className="flex flex-col items-center justify-center min-h-screen gap-6 px-6 py-10"
+        style={{ background: 'var(--color-surface)' }}
+      >
+        <motion.div
+          initial={{ scale: 0.5, opacity: 0 }}
+          animate={{ scale: 1, opacity: 1 }}
+          transition={{ delay: 0.15, type: 'spring', stiffness: 280, damping: 18 }}
+          className="text-7xl"
+        >
+          🎉
+        </motion.div>
+
+        <h1 className="text-3xl font-black tracking-tight text-gradient-primary text-center">
           Lesson Complete!
         </h1>
 
-        <div className="w-full rounded-2xl p-5 flex flex-col gap-4"
+        <div className="w-full rounded-2xl overflow-hidden shadow-card-raised"
           style={{ background: 'var(--color-surface-card)', border: '1px solid var(--color-surface-border)' }}>
-          <div className="flex justify-between items-center">
-            <span className="text-sm" style={{ color: 'var(--color-text-muted)' }}>XP Earned</span>
-            <span className="text-xl font-bold" style={{ color: 'var(--color-xp)' }}>⭐ {xpEarned}</span>
-          </div>
-          <div className="flex justify-between items-center">
-            <span className="text-sm" style={{ color: 'var(--color-text-muted)' }}>Accuracy</span>
-            <span className="text-xl font-bold" style={{ color: 'var(--color-accent)' }}>{accuracy}%</span>
-          </div>
-          <div className="flex justify-between items-center">
-            <span className="text-sm" style={{ color: 'var(--color-text-muted)' }}>Lines Practiced</span>
-            <span className="text-xl font-bold" style={{ color: 'var(--color-text-primary)' }}>{lines.length}</span>
-          </div>
+          {stats.map((stat, i) => (
+            <motion.div
+              key={stat.label}
+              initial={{ opacity: 0, x: -16 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ delay: 0.25 + i * 0.1, duration: 0.3 }}
+              className="flex justify-between items-center px-5 py-4"
+              style={{ borderBottom: i < stats.length - 1 ? '1px solid var(--color-surface-border)' : 'none' }}
+            >
+              <span className="text-sm" style={{ color: 'var(--color-text-muted)' }}>{stat.label}</span>
+              <span className="text-xl font-black stat-num" style={{ color: stat.color }}>{stat.value}</span>
+            </motion.div>
+          ))}
         </div>
 
         <div className="flex flex-col gap-3 w-full">
-          <button
+          <motion.button
+            whileTap={{ scale: 0.97 }}
             onClick={() => {
               completedRef.current = false
               router.replace(`/learn/${song.id}/play`)
             }}
             className="w-full rounded-2xl py-4 font-bold"
-            style={{ background: 'var(--color-primary)', color: '#fff' }}
+            style={{
+              background: 'linear-gradient(135deg, #7C3AED 0%, #5B21B6 100%)',
+              color: '#fff',
+              boxShadow: '0 4px 24px rgba(124,58,237,0.4)',
+            }}
           >
             🔁 Play Again
-          </button>
-          <button
+          </motion.button>
+          <motion.button
+            whileTap={{ scale: 0.97 }}
             onClick={() => router.push('/library')}
             className="w-full rounded-2xl py-4 font-bold"
-            style={{ background: 'var(--color-surface-card)', color: 'var(--color-text-secondary)',
-              border: '1px solid var(--color-surface-border)' }}
+            style={{
+              background: 'var(--color-surface-card)', color: 'var(--color-text-secondary)',
+              border: '1px solid var(--color-surface-border)',
+            }}
           >
             ← Back to Library
-          </button>
+          </motion.button>
         </div>
-      </div>
+      </motion.div>
     )
   }
 
   // ── Out of Hearts screen ────────────────────────────────────
   if (phase === 'out-of-hearts') {
     return (
-      <div className="flex flex-col items-center justify-center min-h-screen gap-6 px-6 py-10"
-        style={{ background: 'var(--color-surface)' }}>
-        <div className="text-6xl">💔</div>
-        <h1 className="text-2xl font-bold text-center" style={{ color: 'var(--color-danger)' }}>
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4, ease: 'easeOut' }}
+        className="flex flex-col items-center justify-center min-h-screen gap-6 px-6 py-10"
+        style={{ background: 'var(--color-surface)' }}
+      >
+        <motion.div
+          initial={{ scale: 0.5, opacity: 0 }}
+          animate={{ scale: 1, opacity: 1 }}
+          transition={{ delay: 0.1, type: 'spring', stiffness: 260, damping: 16 }}
+          className="text-7xl"
+        >
+          💔
+        </motion.div>
+
+        <h1 className="text-3xl font-black tracking-tight text-center" style={{ color: 'var(--color-danger)' }}>
           Out of Hearts
         </h1>
         <p className="text-center text-sm" style={{ color: 'var(--color-text-muted)' }}>
           Practice more to refill your hearts and try again.
         </p>
 
+        {/* Empty hearts display */}
+        <div className="flex gap-2 text-3xl">
+          {Array.from({ length: 5 }).map((_, i) => (
+            <motion.span
+              key={i}
+              initial={{ opacity: 0, scale: 0.5 }}
+              animate={{ opacity: 0.2, scale: 1 }}
+              transition={{ delay: 0.2 + i * 0.07 }}
+            >
+              ❤️
+            </motion.span>
+          ))}
+        </div>
+
         <div className="flex flex-col gap-3 w-full">
-          <button
+          <motion.button
+            whileTap={{ scale: 0.97 }}
             onClick={() => {
               completedRef.current = false
               router.replace(`/learn/${song.id}/play`)
             }}
             className="w-full rounded-2xl py-4 font-bold"
-            style={{ background: 'var(--color-primary)', color: '#fff' }}
+            style={{
+              background: 'linear-gradient(135deg, #EF4444 0%, #DC2626 100%)',
+              color: '#fff',
+              boxShadow: '0 4px 20px rgba(239,68,68,0.35)',
+            }}
           >
             Try Again
-          </button>
-          <button
+          </motion.button>
+          <motion.button
+            whileTap={{ scale: 0.97 }}
             onClick={() => router.push(`/learn/${song.id}`)}
             className="w-full rounded-2xl py-4 font-bold"
-            style={{ background: 'var(--color-surface-card)', color: 'var(--color-text-secondary)',
-              border: '1px solid var(--color-surface-border)' }}
+            style={{
+              background: 'var(--color-surface-card)', color: 'var(--color-text-secondary)',
+              border: '1px solid var(--color-surface-border)',
+            }}
           >
             ← Back to Overview
-          </button>
+          </motion.button>
         </div>
-      </div>
+      </motion.div>
     )
   }
 
@@ -223,16 +292,17 @@ export default function PlayPage({ params }: Props) {
 
       {/* Header bar */}
       <div className="flex items-center justify-between px-4 pt-4 pb-2 shrink-0">
-        <button
+        <motion.button
+          whileTap={{ scale: 0.88 }}
           onClick={() => router.push(`/learn/${song.id}`)}
-          className="w-9 h-9 rounded-full flex items-center justify-center"
-          style={{ background: 'var(--color-surface-card)' }}
+          className="w-9 h-9 rounded-full flex items-center justify-center shrink-0"
+          style={{ background: 'var(--color-surface-card)', border: '1px solid var(--color-surface-border)' }}
         >
           <span style={{ color: 'var(--color-text-primary)' }}>←</span>
-        </button>
+        </motion.button>
 
-        <div className="flex flex-col items-center">
-          <span className="text-xs font-semibold truncate max-w-[180px]"
+        <div className="flex flex-col items-center flex-1 mx-3 min-w-0">
+          <span className="text-sm font-bold truncate max-w-full"
             style={{ color: 'var(--color-text-primary)' }}>
             {song.title}
           </span>
@@ -241,15 +311,19 @@ export default function PlayPage({ params }: Props) {
           </span>
         </div>
 
-        <div className="flex items-center gap-1 text-sm">
-          <span style={{ color: 'var(--color-xp)' }}>⭐</span>
-          <span className="font-bold" style={{ color: 'var(--color-xp)' }}>{xpEarned}</span>
+        {/* XP pill */}
+        <div
+          className="flex items-center gap-1 rounded-full px-3 py-1.5 shrink-0"
+          style={{ background: 'var(--color-surface-card)', border: '1px solid var(--color-surface-border)' }}
+        >
+          <span className="text-sm">⭐</span>
+          <span className="text-sm font-black stat-num" style={{ color: 'var(--color-xp)' }}>{xpEarned}</span>
         </div>
       </div>
 
       {/* YouTube player */}
       <div className="shrink-0 px-4 pb-2">
-        <div className="rounded-xl overflow-hidden" style={{ height: 210 }}>
+        <div className="rounded-xl overflow-hidden shadow-card" style={{ height: 210, border: '1px solid var(--color-surface-border)' }}>
           <YouTubePlayer
             videoId={song.youtubeId}
             lyricLines={lines}

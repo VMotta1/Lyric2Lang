@@ -59,7 +59,8 @@ export default function LoginPage() {
     <main className="flex min-h-screen flex-col items-center justify-center px-6 gap-8">
       {/* Logo */}
       <div className="text-center">
-        <h1 className="text-4xl font-bold mb-1" style={{ color: 'var(--color-primary-light)' }}>
+        <div className="text-5xl mb-3">🎵</div>
+        <h1 className="text-4xl font-black mb-1 text-gradient-primary tracking-tight">
           LyricLang
         </h1>
         <p className="text-sm" style={{ color: 'var(--color-text-muted)' }}>
@@ -70,8 +71,12 @@ export default function LoginPage() {
       {/* Demo CTA — primary action */}
       <button
         onClick={handleDemo}
-        className="w-full max-w-xs rounded-2xl py-4 text-base font-semibold transition-opacity active:opacity-75"
-        style={{ background: 'var(--color-primary)', color: 'var(--color-text-primary)' }}
+        className="w-full max-w-xs rounded-2xl py-4 text-base font-bold transition-opacity active:opacity-75"
+        style={{
+          background: 'linear-gradient(135deg, #7C3AED 0%, #5B21B6 100%)',
+          color: '#fff',
+          boxShadow: '0 4px 24px rgba(124,58,237,0.35)',
+        }}
       >
         Try Demo Account
       </button>

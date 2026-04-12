@@ -116,36 +116,41 @@ export default function TranslateSentence({ exercise, onSubmit }: Props) {
       {/* Word bank */}
       <div className="flex flex-wrap gap-2">
         {wordBank.map((word, i) => (
-          <button
+          <motion.button
             key={`${word}-${i}`}
+            whileTap={!usedIndices.has(i) && !checked ? { scale: 0.92 } : {}}
             onClick={() => tapBankWord(word, i)}
             disabled={usedIndices.has(i) || checked}
-            className="rounded-lg px-3 py-2 text-sm font-medium min-h-[44px] transition-opacity"
+            className="rounded-lg px-3 py-2 text-sm font-medium min-h-[44px]"
             style={{
               background: usedIndices.has(i) ? 'transparent' : 'var(--color-surface-card)',
               color: usedIndices.has(i) ? 'transparent' : 'var(--color-text-primary)',
-              border: `1px solid ${usedIndices.has(i) ? 'var(--color-surface-border)' : 'var(--color-surface-border)'}`,
+              border: '1px solid var(--color-surface-border)',
               opacity: usedIndices.has(i) ? 0.3 : 1,
             }}
           >
             {word}
-          </button>
+          </motion.button>
         ))}
       </div>
 
       {/* Check button */}
-      <button
+      <motion.button
+        whileTap={answerWords.length > 0 && !checked ? { scale: 0.97 } : {}}
         onClick={handleCheck}
         disabled={answerWords.length === 0 || checked}
-        className="w-full rounded-2xl py-4 text-base font-semibold transition-opacity"
+        className="w-full rounded-2xl py-4 text-base font-bold"
         style={{
-          background: answerWords.length > 0 && !checked ? 'var(--color-primary)' : 'var(--color-surface-border)',
-          color: 'var(--color-text-primary)',
+          background: answerWords.length > 0 && !checked
+            ? 'linear-gradient(135deg, #7C3AED 0%, #5B21B6 100%)'
+            : 'var(--color-surface-border)',
+          color: '#fff',
           opacity: answerWords.length === 0 || checked ? 0.5 : 1,
+          boxShadow: answerWords.length > 0 && !checked ? '0 4px 16px rgba(124,58,237,0.3)' : 'none',
         }}
       >
         Check
-      </button>
+      </motion.button>
     </div>
   )
 }
